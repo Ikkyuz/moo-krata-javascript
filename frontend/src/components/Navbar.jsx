@@ -1,0 +1,75 @@
+import React, { useEffect, useState } from "react";
+import { NavLink } from "react-router-dom";
+import CategoryService from "../services/category.service";
+
+const Navbar = () => {
+  const [categories, setCategories] = useState([]);
+  const fetchCategories = () => {
+    CategoryService.get()
+      .then((response) => {
+        setCategories(response.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  }
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+  return (
+    <>
+      {/* ส่วน Header ที่เป็น Navbar */}
+      <header className="bg-gradient-to-t from-orange-600/90 to-red-800 text-white shadow-md py-2"> 
+        
+        {/* แถบเมนูหลัก (ชื่อเว็บ + ปุ่ม Order) */}
+        <ul className="flex justify-between items-center space-x-4 px-4 text-white">
+          <li>
+            {/* โลโก้หรือชื่อเว็บไซต์ที่ลิงก์ไปหน้าแรก */}
+            <NavLink to="/" className="flex items-center space-x-2 text-2xl font-bold hover:text-gray-300">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils-crossed"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/></svg>
+              <span className="pr-1">Buffet Lounge</span> 
+            </NavLink>
+          </li>
+          <li className="flex space-x-2 items-center">
+            {/* ลิงก์ไปหน้าสั่งอาหาร */}
+            <NavLink to="/order" className="flex items-center space-x-2 hover:text-gray-300">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-basket"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>
+            </NavLink>
+
+            <NavLink to="/login" className="flex items-center gap-2 bg-white text-amber-500 font-medium px-2 py-2 rounded-3xl shadow-md hover:bg-amber-500 hover:text-white border-2 border-transparent hover:border-amber-600 transition duration-300 ease-in-out">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Sign In</span>
+            </NavLink>
+          </li>
+        </ul>
+
+        {/* เส้นแบ่งระหว่างแถบเมนูหลักและหมวดหมู่ */}
+        <hr className="my-2 border-gray-300 border-2" />
+
+        {/* แถบเมนูหมวดหมู่ที่ดึงมาจากไฟล์ data.js */}
+        <nav className="container mx-auto overflow-x-auto pb-2">
+          <ul className="flex justify-center items-center space-x-6 text-white text-xl whitespace-nowrap">
+            {/* ใช้ .map() เพื่อวนลูปสร้างเมนูหมวดหมู่ */}
+            {categories.length === 0 ? (
+              <li className="text-gray-300 italic">กำลังโหลดหมวดหมู่...</li>
+            ) : (
+              categories.map((menu) => (
+                <li key={menu.name} className="px-2 py-1">
+                  <NavLink
+                    to={{ pathname: "/" }}
+                    state={{ scrollTo: menu.name }}
+                    className="hover:text-gray-300 border-x-4 border-transparent rounded-lg hover:border-gray-300 hover:px-2 py-1 cursor-pointer transition-all duration-200"
+                  >
+                    {menu.name}
+                  </NavLink>
+                </li>
+              ))
+            )}
+          </ul>
+        </nav>
+      </header>
+    </>
+  );
+};
+
+export default Navbar;
